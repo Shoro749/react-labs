@@ -14,7 +14,7 @@ export default function RootLayout() {
   return (
     <div className="site">
       <header className="site-header">
-        <Link className="brand" href="/">
+        <Link className="brand" to="/">
           Кінотеатр
         </Link>
         <nav aria-label="Основна навігація">
