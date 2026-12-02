@@ -1,14 +1,15 @@
-import { Link, NavLink, Outlet } from 'react-router'
+import { Link, NavLink, Outlet, useNavigate } from 'react-router'
 import { signOut, useUser } from '../shared/auth/session.js'
 
 // Шапка сайту над кожною сторінкою. Посилання в ній поки звичайні <a>:
 // перехід за кожним перезавантажує весь сайт.
 export default function RootLayout() {
   const user = useUser()
+  const navigate = useNavigate()
 
   function handleSignOut() {
     signOut()
-    // §4.6: після виходу — перехід на «Афішу».
+    navigate('/')
   }
 
   return (
