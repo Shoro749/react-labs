@@ -17,7 +17,7 @@ export default function LoginPage() {
     setPending(true)
     try {
       await signIn(form.get('email'), form.get('password'))
-      
+
       const redirectTo = safeRedirect(searchParams.get('redirectTo'))
       navigate(redirectTo, { replace: true })
     } catch (err) {

@@ -8,7 +8,9 @@ export default function AccountLayout() {
       <nav aria-label="Меню кабінету">
         <ul className="account-nav">
           <li>
-            <NavLink to="/account" end>Профіль</NavLink>
+            <NavLink to="/account" end>
+              Профіль
+            </NavLink>
           </li>
           <li>
             <NavLink to="/account/tickets">Мої квитки</NavLink>
