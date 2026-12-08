@@ -9,25 +9,49 @@ import NotFoundPage from '../shared/components/NotFoundPage.jsx'
 import { guestOnly, requireUser } from './authMiddleware.js'
 import RootLayout from './RootLayout.jsx'
 
-// Маршрути сайту: масив об'єктів маршрутів React Router, з якого
-// App.jsx створює роутер. Сторінки — компоненти в `Component`, тож цей
-// файл обходиться без JSX.
+import { inLoaderTab } from '../shared/api/loaders.js'
+import {
+  moviesLoader,
+  movieLoader,
+  scheduleLoader,
+  ticketsLoader,
+  bookingLoader,
+  bookingAction,
+} from '../shared/api/loaders.js'
+
 export const routes = [
   {
     path: '/',
     Component: RootLayout,
     HydrateFallback,
     children: [
-      { index: true, Component: MoviesPage },
-      { path: 'movies/:movieId', Component: MoviePage },
-      { path: 'schedule', Component: SchedulePage },
-      { path: 'login', middleware: [guestOnly], Component: LoginPage },
       {
-        // Маршрут без path: лише middleware для всіх дочірніх сторінок.
+        index: true,
+        Component: MoviesPage,
+        loader: inLoaderTab(moviesLoader),
+      },
+      {
+        path: 'movies/:movieId',
+        Component: MoviePage,
+        loader: inLoaderTab(movieLoader),
+      },
+      {
+        path: 'schedule',
+        Component: SchedulePage,
+        loader: inLoaderTab(scheduleLoader),
+      },
+      {
+        path: 'login',
+        middleware: [guestOnly],
+        Component: LoginPage,
+      },
+      {
         middleware: [requireUser],
         children: [
           {
             path: 'booking/:sessionId',
+            loader: inLoaderTab(bookingLoader),
+            action: bookingAction,
             lazy: {
               Component: async () =>
                 (await import('../routes/booking/BookingPage.jsx')).default,
@@ -37,9 +61,13 @@ export const routes = [
             path: 'account',
             Component: AccountLayout,
             children: [
-              { index: true, Component: ProfilePage },
+              {
+                index: true,
+                Component: ProfilePage,
+              },
               {
                 path: 'tickets',
+                loader: inLoaderTab(ticketsLoader),
                 lazy: {
                   Component: async () =>
                     (await import('../routes/account/TicketsPage.jsx')).default,
@@ -49,7 +77,10 @@ export const routes = [
           },
         ],
       },
-      { path: '*', Component: NotFoundPage },
+      {
+        path: '*',
+        Component: NotFoundPage,
+      },
     ],
   },
 ]

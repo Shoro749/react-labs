@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { useFetcher } from 'react-router'
+import { useFetcher, useLoaderData, useRevalidator } from 'react-router'
 
 // Хуки даних вкладки React Router (§4.9). Дані сторінці вже завантажив
 // loader її маршруту (loaders.js), тож хук не надсилає запитів: він читає
@@ -11,39 +11,45 @@ import { useFetcher } from 'react-router'
 // повідомленням. Поле book хука useBooking уже написано (useBookingAction
 // нижче).
 
-function notWritten() {
+function useLoaderResult(field) {
+  const loaderData = useLoaderData()
+  const revalidator = useRevalidator()
+
+  const result = loaderData?.[field]
+
   return {
-    data: undefined,
-    isPending: false,
-    isError: true,
-    error: new Error('Вкладку React Router ще не написано (§4.9)'),
-    refetch: () => {},
+    data: result?.data,
+    isPending: result === undefined,
+    isError: Boolean(result?.error),
+    error: result?.error ?? null,
+    refetch: () => revalidator.revalidate(),
   }
 }
 
 export function useMovies() {
-  return notWritten()
+  return useLoaderResult('movies')
 }
 
 export function useMovie() {
-  return notWritten()
+  return useLoaderResult('movie')
 }
 
 export function useMovieSessions() {
-  return notWritten()
+  return useLoaderResult('sessions')
 }
 
 export function useDaySessions() {
-  return notWritten()
+  return useLoaderResult('sessions')
 }
 
 export function useTickets() {
-  return notWritten()
+  return useLoaderResult('tickets')
 }
 
 export function useBooking() {
-  const session = notWritten()
+  const session = useLoaderResult('session')
   const book = useBookingAction()
+
   return { session, book }
 }
 
