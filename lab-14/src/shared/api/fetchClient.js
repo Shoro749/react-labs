@@ -19,7 +19,7 @@
 // - post надсилає body як JSON із заголовком
 //   Content-Type: application/json.
 
-import { getToken } from "../auth/session"
+import { getToken } from '../auth/session'
 import { HttpError } from './HttpError.js'
 
 async function request(path, { method = 'GET', body, signal } = {}) {

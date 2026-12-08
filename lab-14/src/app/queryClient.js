@@ -9,7 +9,7 @@ export function createQueryClient() {
     defaultOptions: {
       queries: {
         staleTime: 60_000,
-        
+
         retry: (failureCount, error) =>
           error instanceof HttpError &&
           (error.status === 0 || error.status >= 500) &&

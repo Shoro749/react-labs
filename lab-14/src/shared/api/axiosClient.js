@@ -1,9 +1,9 @@
 // API-клієнт на Axios (§4.5): ті самі методи get і post і той самий
 // контракт, що описаний у fetchClient.js, і ті самі тести,
 
-import axios from "axios"
-import { getToken } from "../auth/session"
-import { HttpError } from "./HttpError"
+import axios from 'axios'
+import { getToken } from '../auth/session'
+import { HttpError } from './HttpError'
 
 const api = axios.create({
   baseURL: '/api',
@@ -30,14 +30,10 @@ api.interceptors.response.use(
       const { status, data } = error.response
       const message = data?.message || `Помилка ${status}`
 
-      return Promise.reject(
-        new HttpError(status, message, data ?? null),
-      )
+      return Promise.reject(new HttpError(status, message, data ?? null))
     }
 
-    return Promise.reject(
-      new HttpError(0, 'Сервер недоступний'),
-    )
+    return Promise.reject(new HttpError(0, 'Сервер недоступний'))
   },
 )
 
