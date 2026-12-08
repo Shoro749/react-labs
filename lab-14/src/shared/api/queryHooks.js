@@ -4,7 +4,7 @@
 // Стартовий проєкт: заготовки. Кожна повертає помилку, тож сторінки цієї
 // вкладки показують «Не вдалося завантажити дані» з її повідомленням.
 
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   moviesQuery,
   movieQuery,
@@ -14,6 +14,7 @@ import {
   ticketsQuery,
 } from './queries.js'
 import { useUser } from '../auth/session.js'
+import { fetchClient } from './fetchClient.js'
 
 export function useMovies() {
   return useQuery(moviesQuery())
@@ -37,15 +38,35 @@ export function useTickets() {
 }
 
 export function useBooking(sessionId) {
-  return {
-    session: useQuery(sessionQuery(sessionId)),
+  const queryClient = useQueryClient()
 
-    // Бронювання реалізуємо в §4.7.
-    book: {
-      mutate: () => {},
-      isPending: false,
-      isError: false,
-      error: null,
+  const session = useQuery(sessionQuery(sessionId))
+
+  const book = useMutation({
+    mutationFn: (seats) =>
+      fetchClient.post('/bookings', {
+        sessionId,
+        seats,
+      }),
+
+    onSuccess: () => {
+      void queryClient.invalidateQueries({
+        queryKey: ['tickets'],
+      })
+
+      void queryClient.invalidateQueries({
+        queryKey: ['sessions'],
+      })
     },
-  }
+
+    onError: (error) => {
+      if (error.status === 409) {
+        void queryClient.invalidateQueries({
+          queryKey: ['sessions'],
+        })
+      }
+    },
+  })
+
+  return { session, book }
 }
