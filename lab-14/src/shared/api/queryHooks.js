@@ -4,39 +4,48 @@
 // Стартовий проєкт: заготовки. Кожна повертає помилку, тож сторінки цієї
 // вкладки показують «Не вдалося завантажити дані» з її повідомленням.
 
-function notWritten(section) {
-  return {
-    data: undefined,
-    isPending: false,
-    isError: true,
-    error: new Error(`Вкладку TanStack Query ще не написано (${section})`),
-    refetch: () => {},
-  }
-}
+import { useQuery } from '@tanstack/react-query'
+import {
+  moviesQuery,
+  movieQuery,
+  movieSessionsQuery,
+  daySessionsQuery,
+  sessionQuery,
+  ticketsQuery,
+} from './queries.js'
+import { useUser } from '../auth/session.js'
 
 export function useMovies() {
-  return notWritten('§4.6')
+  return useQuery(moviesQuery())
 }
 
-export function useMovie() {
-  return notWritten('§4.6')
+export function useMovie(movieId) {
+  return useQuery(movieQuery(movieId))
 }
 
-export function useMovieSessions() {
-  return notWritten('§4.6')
+export function useMovieSessions(movieId) {
+  return useQuery(movieSessionsQuery(movieId))
 }
 
-export function useDaySessions() {
-  return notWritten('§4.6')
+export function useDaySessions(day) {
+  return useQuery(daySessionsQuery(day))
 }
 
 export function useTickets() {
-  return notWritten('§4.6')
+  const user = useUser()
+  return useQuery(ticketsQuery(user?.email))
 }
 
-export function useBooking() {
+export function useBooking(sessionId) {
   return {
-    session: notWritten('§4.6'),
-    book: { mutate: () => {}, isPending: false, isError: false, error: null },
+    session: useQuery(sessionQuery(sessionId)),
+
+    // Бронювання реалізуємо в §4.7.
+    book: {
+      mutate: () => {},
+      isPending: false,
+      isError: false,
+      error: null,
+    },
   }
 }
